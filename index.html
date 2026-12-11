@@ -84,7 +84,18 @@ a.card:hover{transform:translateY(-3px);border-color:var(--acc)}
  .scroll-tile:nth-child(3n+2){transition-delay:70ms}
  .scroll-tile:nth-child(3n){transition-delay:130ms}
 }
-@media(prefers-reduced-motion:reduce){.scroll-tile{opacity:1!important;transform:none!important;transition:none!important}}
+/* Desktop: Bilder fliegen beim Scrollen weich ins Bild */
+@media(min-width:801px) and (prefers-reduced-motion:no-preference){
+ .fly{opacity:0;transform:translate3d(0,70px,0) scale(.94);transition:opacity .9s ease var(--d,0ms),transform 1.15s cubic-bezier(.16,1,.3,1) var(--d,0ms),clip-path 1.15s cubic-bezier(.16,1,.3,1) var(--d,0ms);will-change:transform,opacity}
+ .fly.from-left{transform:translate3d(-110px,40px,0) scale(.94) rotate(-1.2deg)}
+ .fly.from-right{transform:translate3d(110px,40px,0) scale(.94) rotate(1.2deg)}
+ .slot.fly{clip-path:inset(10% 10% 10% 10% round 16px)}
+ .slot.fly img,.fly .slot img{transform:scale(1.22);transition:transform 1.7s cubic-bezier(.16,1,.3,1) var(--d,0ms)}
+ .fly.fly-prep,.fly.fly-prep img{transition:none!important}
+ .fly.in-view{opacity:1;transform:none;clip-path:inset(0 0 0 0 round 16px)}
+ .slot.fly.in-view img,.fly.in-view .slot img{transform:scale(1)}
+}
+@media(prefers-reduced-motion:reduce){.scroll-tile,.fly{opacity:1!important;transform:none!important;transition:none!important;clip-path:none!important}}
 .ph{aspect-ratio:4/3;border-radius:16px;background:repeating-linear-gradient(135deg,var(--line) 0 14px,var(--bg) 14px 28px);display:grid;place-items:center;color:var(--mut);font-size:.85rem;text-align:center;padding:12px;border:1px dashed var(--mut)}
 ul.chk{list-style:none;padding:0}ul.chk li{padding:6px 0 6px 28px;position:relative}
 ul.chk li::before{content:"✓";position:absolute;left:0;color:var(--acc);font-weight:700}
@@ -233,11 +244,30 @@ team:function(){return head("Team","Die Menschen hinter Ihrem Dach.")+'<section>
 geschichte:function(){return head("Unsere Geschichte","Vom Handwerksbetrieb zum Partner für Dach und Holz.")+'<section><div class="wrap two"><div class="tl"><div><h3>Die Gründung</h3><p>Hier kommt die Geschichte der Bernhard Kropf GmbH hin: Gründungsjahr, erste Aufträge, Werte.</p></div><div><h3>Wachstum</h3><p>Erweiterung des Teams und des Angebots: Zimmerarbeiten, Dachdecker, Fassadenbau, Spenglerei.</p></div><div><h3>Heute</h3><p>Ein eingespieltes Team, das Dachsanierungen und Neubauten aus einer Hand umsetzt.</p></div></div>'+slot('geschichte','Historisches Foto')+'</div><p class="note wrap" style="margin-top:20px">Texte bitte mit den echten Daten ergänzen.</p></section>'+cta()},
 kontakt:function(){return head("Kontakt","Wir freuen uns auf Ihre Anfrage.")+'<section><div class="wrap two"><div class="card"><h3>Anfrage senden</h3><form id="f"><div><label for="n">Name</label><input id="n" required></div><div><label for="e">E-Mail / Telefon</label><input id="e" required></div><div><label for="t">Anliegen</label><select id="t">'+W.map(function(w){return '<option>'+w[1]+'</option>'}).join("")+'</select></div><div><label for="m">Nachricht</label><textarea id="m" rows="5"></textarea></div><button class="btn" style="border:0;cursor:pointer;font:inherit;font-weight:600">Anfrage per E-Mail senden</button><span class="note">Öffnet Ihr E-Mail-Programm.</span></form></div><div><h3>Bernhard Kropf GmbH</h3><p>Zimmermann &amp; Dachdecker<br>Schwand 68n<br>3616 Schwarzenegg</p><p>Telefon: <a href="tel:+41797659954">079 765 99 54</a><br>E-Mail: <a href="mailto:info@zimda-kropf.ch">info@zimda-kropf.ch</a><br><a href="https://www.instagram.com/bernhard_kropf_gmbh/" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.facebook.com/profile.php?id=100054426343565" target="_blank" rel="noopener">Facebook</a></p><iframe hidden></iframe><div class="card" style="margin-top:16px;padding:0;overflow:hidden"><iframe src="https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d1637.9538767652396!2d7.726856247966278!3d46.80153579998471!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e1!3m2!1sde!2sch!4v1794465763995!5m2!1sde!2sch" width="100%" height="320" style="border:0;display:block" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" title="Standort Bernhard Kropf GmbH"></iframe><div style="padding:16px 20px"><strong>Schwand 68n, 3616 Schwarzenegg</strong><br><a class="btn" style="margin-top:10px" href="https://maps.app.goo.gl/rFR9PYMwXxnVWit59" target="_blank" rel="noopener">In Google Maps öffnen</a><a class="btn alt" style="margin-top:10px" href="https://www.google.com/maps/dir/?api=1&amp;destination=Schwand+68n+3616+Schwarzenegg" target="_blank" rel="noopener">Route planen</a></div></div></div></div></section>'}
 };
+function animateDesktopImages(){
+ if(!window.IntersectionObserver||window.matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+ var els=Array.from(document.querySelectorAll("#app .slot, #app .card, #app .stats > div")).filter(function(el){return !(el.classList.contains("slot")&&el.closest(".card"))});
+ var mid=window.innerWidth/2,rows={};
+ els.forEach(function(el){el.classList.add("fly","fly-prep")});
+ els.forEach(function(el){
+  var r=el.getBoundingClientRect(),top=Math.round(r.top/40);
+  rows[top]=(rows[top]||0)+1;
+  el.style.setProperty("--d",Math.min((rows[top]-1)*120,480)+"ms");
+  el.classList.add("fly");
+  if(el.classList.contains("slot")||el.querySelector(".slot"))el.classList.add(r.left+r.width/2<mid?"from-left":"from-right");
+ });
+ var io=new IntersectionObserver(function(entries){entries.forEach(function(e){if(!e.isIntersecting)return;var el=e.target;io.unobserve(el);el.classList.add("in-view");
+  setTimeout(function(){el.classList.remove("fly","from-left","from-right","in-view");el.style.removeProperty("--d")},1800+parseInt(el.style.getPropertyValue("--d")||0))})},{threshold:.12,rootMargin:"0px 0px -6% 0px"});
+ void document.body.offsetHeight;
+ els.forEach(function(el){el.classList.remove("fly-prep")});
+ requestAnimationFrame(function(){requestAnimationFrame(function(){els.forEach(function(el){io.observe(el)})})});
+}
 function animateMobileTiles(){
  var mobile=window.matchMedia("(max-width:800px)").matches;
  var tiles=Array.from(document.querySelectorAll("#app .card, #app .stats > div, #app .slot"));
  tiles.forEach(function(el,i){el.classList.remove("scroll-tile","from-left","from-right","in-view");if(!mobile)return;el.classList.add("scroll-tile");el.classList.add(i%2===0?"from-left":"from-right")});
- if(!mobile||!window.IntersectionObserver)return;
+ if(!mobile){animateDesktopImages();return}
+ if(!window.IntersectionObserver)return;
  var observer=new IntersectionObserver(function(entries){entries.forEach(function(entry){if(entry.isIntersecting){entry.target.classList.add("in-view")}else{entry.target.classList.remove("in-view")}})},{threshold:.14,rootMargin:"0px 0px -8% 0px"});
  tiles.forEach(function(el){if(el.classList.contains("scroll-tile"))observer.observe(el)});
 }
