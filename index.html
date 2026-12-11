@@ -23,7 +23,30 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 nav ul{list-style:none;margin:0;padding:0;display:flex;gap:4px}
 nav a,nav button{font:inherit;font-size:.95rem;color:var(--ink);text-decoration:none;background:none;border:0;padding:10px 12px;border-radius:8px;cursor:pointer;display:block}
 nav a:hover,nav button:hover{background:var(--bg);color:var(--acc)}
-nav a.on,nav button.on,nav a.on:hover,nav button.on:hover{background:var(--acc);color:var(--navon);font-weight:600}
+nav a.on,nav button.on,nav a.on:hover,nav button.on:hover{
+  background:#f1e4dc;
+  color:#7b2923;
+  font-weight:700;
+  box-shadow:inset 0 -2px 0 #a84a3f;
+}
+.dd ul a{width:100%;border-radius:8px;padding:10px 12px}
+.dd ul a:hover{background:#f5eee8;color:#7b2923}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) nav a.on,
+  :root:not([data-theme="light"]) nav button.on,
+  :root:not([data-theme="light"]) nav a.on:hover,
+  :root:not([data-theme="light"]) nav button.on:hover{
+    background:#3b2927;color:#f2b4a9;box-shadow:inset 0 -2px 0 #d4776b;
+  }
+  :root:not([data-theme="light"]) .dd ul a:hover{background:#303034;color:#f2b4a9}
+}
+:root[data-theme="dark"] nav a.on,
+:root[data-theme="dark"] nav button.on,
+:root[data-theme="dark"] nav a.on:hover,
+:root[data-theme="dark"] nav button.on:hover{
+  background:#3b2927;color:#f2b4a9;box-shadow:inset 0 -2px 0 #d4776b;
+}
+:root[data-theme="dark"] .dd ul a:hover{background:#303034;color:#f2b4a9}
 .dd{position:relative}
 .dd ul{display:none;position:absolute;left:0;top:100%;flex-direction:column;background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:6px;min-width:260px;box-shadow:0 12px 30px rgba(0,0,0,.15)}
 .dd:hover ul,.dd:focus-within ul,.dd.open ul{display:flex}
@@ -222,7 +245,10 @@ function render(keep){var k=(location.hash||"#home").slice(1),w=W.filter(functio
 if(w){h=head(w[1],w[2])+'<section><div class="wrap two"><div><h2>'+w[1]+'</h2><p>'+w[3]+'</p><ul class="chk">'+w[4].map(function(i){return '<li>'+i+'</li>'}).join("")+'</ul><a class="btn" href="#kontakt">Offerte anfragen</a></div>'+slot('s-'+w[0],w[1])+'</div></section><section class="band"><div class="wrap"><h3>Weitere Leistungen</h3><div class="grid" style="margin-top:14px">'+W.filter(function(x){return x[0]!=k}).slice(0,4).map(function(x){return '<a class="card" href="#'+x[0]+'"><h3>'+x[1]+'</h3></a>'}).join("")+'</div></div></section>'}
 else if(V[k])h=V[k]();else{k="home";h=V.home()}
 $("#app").innerHTML=h;animateMobileTiles();document.title=(w?w[1]:(P.filter(function(p){return p[0]==k})[0]||["","Home"])[1])+" – Bernhard Kropf GmbH";
-document.querySelectorAll("nav [data-k]").forEach(function(a){a.classList.toggle("on",a.dataset.k==k||(w&&a.dataset.k=="arbeiten"))});
+document.querySelectorAll("#menu [data-k]").forEach(function(a){a.classList.remove("on")});
+var activeNav=document.querySelector('#menu [data-k="'+k+'"]');
+if(activeNav)activeNav.classList.add("on");
+if(w){var worksNav=document.querySelector('#menu button[data-k="arbeiten"]');if(worksNav)worksNav.classList.add("on")}
 $("#nav").classList.remove("open");document.querySelectorAll(".dd.open").forEach(function(d){d.classList.remove("open")});if(keep!==true)window.scrollTo(0,0);
 var f=$("#f");if(f)f.onsubmit=function(ev){ev.preventDefault();var b="Name: "+$("#n").value+"\nKontakt: "+$("#e").value+"\nAnliegen: "+$("#t").value+"\n\n"+$("#m").value;location.href="mailto:info@zimda-kropf.ch?subject="+encodeURIComponent("Anfrage: "+$("#t").value)+"&body="+encodeURIComponent(b)}}
 $("#lg").src=LOGO;if(window.__introLogo)__introLogo(LOGO);menu();$("#bg").onclick=function(){$("#nav").classList.toggle("open")};
