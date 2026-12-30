@@ -1,7 +1,7 @@
 <?php
 // Aktuelles bearbeiten – Bernhard Kropf GmbH
 // 1) Hier ein Passwort mit mindestens 10 Zeichen eintragen. Solange es leer ist, kann nichts gespeichert werden.
-const PASSWORT = 'baernu86';
+const PASSWORT = 'd4a550d1fb914a55b6';
 
 const DIR = __DIR__ . '/data';
 const FILE = DIR . '/aktuelles.json';
@@ -107,3 +107,4 @@ $('neu').onclick=function(){posts.unshift({title:'',text:'',date:new Date().toLo
 $('save').onclick=function(){var b=this;b.disabled=true;$('st').textContent='Speichert …';send({posts:posts}).then(function(j){posts=j.posts;dirty=false;draw();$('st').textContent='Gespeichert ✓'}).catch(function(x){$('st').textContent=x.message}).then(function(){b.disabled=false})};
 window.addEventListener('beforeunload',function(e){if(dirty){e.preventDefault();e.returnValue=''}});
 </script></body></html>
+
