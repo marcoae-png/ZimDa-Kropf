@@ -1,0 +1,5 @@
+content:
+  - name: aktuelles
+    type: file
+    path: data/aktuelles.json
+    list: true
